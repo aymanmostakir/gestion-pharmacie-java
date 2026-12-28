@@ -1,6 +1,18 @@
 # Pharmacie en console
 
-Dans PowerShell, depuis ce dossier, exécuter `./lancer.ps1`. Le script compile les sources, démarre PostgreSQL si nécessaire et ouvre le menu texte.
+## Démarrage sur Windows 10/11 x64
+
+1. [Télécharger le ZIP](https://github.com/aymanmostakir/gestion-pharmacie-java/archive/refs/heads/main.zip) et extraire tout le dossier dans un emplacement accessible en écriture.
+2. Double-cliquer sur **Pharmacie.cmd**. Garder la connexion Internet pendant le premier lancement.
+3. Attendre le menu de connexion et utiliser un compte ci-dessous.
+
+Le lanceur détecte un JDK 17+ ou télécharge Temurin 21 dans le dossier local. Il installe PostgreSQL et le pilote JDBC, compile Java et démarre le serveur. Python et VS Code sont facultatifs. Windows doit disposer de curl.exe et tar.exe. Le port 55432 doit être libre pour cette instance.
+
+Dans le terminal intégré de VS Code, ouvrir le dossier du projet et exécuter `.\Pharmacie.cmd`. Le bouton Run Java seul ne démarre pas PostgreSQL.
+
+Chaque copie possède sa propre base dans localdb. Réutiliser le même dossier pour conserver ses données. Si le serveur est déjà lancé depuis une autre copie, arrêter cette ancienne instance depuis son dossier avec `.\localdb\bin\pg_ctl.exe -D localdb/cluster stop` après avoir fermé son application.
+
+## Comptes de démonstration
 
 | Profil | Email | Mot de passe de démonstration |
 |---|---|---|
@@ -13,16 +25,3 @@ Saisir le numéro du menu. Utiliser 0 pour revenir, se déconnecter ou quitter �
 Le catalogue permet de vendre ou réserver selon le rôle. Les retraits se font dans Réservations avec le compte pharmacien.
 
 PostgreSQL local conserve les opérations dans pharmacie sur 127.0.0.1 port 55432. Le fichier data/stock.csv sert au premier import. Un thread exporte le stock toutes les 10 secondes dans data/sauvegarde.csv. Cet export couvre seulement les lots. Conserver localdb et lib sur cette machine et garder les clés locales privées.
-
-## Installation après clonage
-
-Sous Windows x64, prévoir un JDK 17 ou supérieur, Python 3.12 ou supérieur et le port 55432 libre. Depuis la racine du dépôt dans PowerShell, exécuter une fois le premier script, puis le second à chaque lancement.
-
-```powershell
-.\installer.ps1
-.\lancer.ps1
-```
-
-Le premier script télécharge PostgreSQL et le pilote JDBC, vérifie leurs empreintes SHA-256 et crée une instance locale avec de nouvelles clés. Le second démarre le serveur et initialise les tables au premier lancement. Pour utiliser Ctrl+F5 dans VS Code, installer Extension Pack for Java et démarrer PostgreSQL au préalable.
-
-Projet pédagogique avec comptes de démonstration. Utiliser uniquement des données fictives. Le dépôt ne contient ni la base locale ni les exports.
