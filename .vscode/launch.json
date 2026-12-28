@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "console": "integratedTerminal",
+      "name": "Pharmacie",
+      "classPaths": [
+        "${workspaceFolder}/out/vscode",
+        "${workspaceFolder}/lib/postgresql.jar"
+      ],
+      "cwd": "${workspaceFolder}",
+      "mainClass": "Main",
+      "type": "java",
+      "request": "launch"
+    }
+  ]
+}
+
+

@@ -1,0 +1,8 @@
+out/
+*.class
+localdb/
+lib/*.jar
+data/sauvegarde.csv
+archive-console/out/
+archive-console/
+.env
