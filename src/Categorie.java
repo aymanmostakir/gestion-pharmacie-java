@@ -1,0 +1,1 @@
+record Categorie(String nom){}

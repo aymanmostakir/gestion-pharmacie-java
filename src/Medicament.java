@@ -10,7 +10,9 @@ record Medicament(int id, String nom, BigDecimal prix, int stock, LocalDate expi
         prix = prix.setScale(2, RoundingMode.UNNECESSARY);
     }
 
-    boolean estPerime(){return expiration.isBefore(LocalDate.now());}
+    boolean estPerime() {
+        return expiration.isBefore(LocalDate.now());
+    }
 
     String ligne() {
         return id + ";" + nom + ";" + prix + ";" + stock + ";" + expiration;
@@ -23,4 +25,3 @@ record Medicament(int id, String nom, BigDecimal prix, int stock, LocalDate expi
                 Integer.parseInt(c[3]), LocalDate.parse(c[4]));
     }
 }
-

@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #18334B
+skinparam ArrowColor #376779
+skinparam backgroundColor #FFFFFF
+skinparam TitleFontSize 20
+skinparam TitleFontColor #006857
+skinparam ClassBackgroundColor #EDF8F6
+skinparam ClassBorderColor #368B82
+skinparam UsecaseBackgroundColor #EDF8F6
+skinparam UsecaseBorderColor #368B82
+title Pharmacie • Vente directe ou retrait
+autonumber
+actor "Pharmacien ou\nadministrateur" as V
+boundary "ConsolePharmacie" as M
+control Pharmacie as P
+database PostgreSQL as B
+V -> M : Saisir le panier ou choisir un retrait
+M -> P : vendre(client, panier) ou retirer(numero)
+P -> P : Vérifier les droits
+P -> B : Ouvrir la connexion JDBC\nsetAutoCommit(false)
+opt Retrait par un pharmacien
+  P -> B : Passer la réservation active à « Retirée »
+  B --> P : Client, lot et quantité
+end
+P -> P : encaisser(connexion, client, panier)
+opt Client identifié
+  P -> B : Vérifier que le compte client est actif
+end
+loop Chaque lot par identifiant croissant
+  P -> P : verifier(connexion, lot, quantité)
+  P -> B : SELECT ... FROM lots FOR UPDATE
+  B --> P : Informations du lot
+  P -> P : Contrôler la date d’expiration
+  P -> B : Calculer la somme des réservations actives
+  B --> P : Quantité réservée
+  P -> P : Vérifier la disponibilité et créer la ligne
+end
+alt Contrôles réussis et écritures sans erreur
+  P -> B : INSERT INTO ventes ... RETURNING id
+  B --> P : Numéro de vente
+  loop Chaque ligne de vente
+    P -> B : INSERT INTO lignes
+    P -> B : UPDATE lots SET stock = stock - quantité
+  end
+  P -> B : COMMIT
+  P --> M : Objet Vente
+  M -> M : recu() et total() par map et reduce
+  M --> V : Afficher le reçu
+else Exception pendant la transaction
+  P -> B : ROLLBACK
+  P --> M : Propager l’exception
+  M --> V : Afficher le motif du refus
+end
+@enduml

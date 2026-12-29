@@ -1,0 +1,45 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #18334B
+skinparam ArrowColor #376779
+skinparam backgroundColor #FFFFFF
+skinparam TitleFontSize 20
+skinparam TitleFontColor #006857
+skinparam ClassBackgroundColor #EDF8F6
+skinparam ClassBorderColor #368B82
+skinparam UsecaseBackgroundColor #EDF8F6
+skinparam UsecaseBorderColor #368B82
+left to right direction
+title Pharmacie • Cas d’utilisation
+actor "Utilisateur" as U
+actor "Professionnel" as Pro
+actor Administrateur as A
+actor Pharmacien as P
+actor Client as C
+U <|-- Pro
+U <|-- C
+Pro <|-- P
+Pro <|-- A
+rectangle "Application console" {
+  U --> (Se connecter et se déconnecter)
+  U --> (Consulter et filtrer le catalogue)
+  Pro --> (Ajouter ou modifier un lot)
+  Pro --> (Réapprovisionner le stock)
+  Pro --> (Enregistrer une vente)
+  Pro --> (Consulter les ventes et les alertes)
+  A --> (Créer ou désactiver un compte)
+  A --> (Commander et réceptionner des lots)
+  A --> (Consulter les statistiques)
+  P --> (Consulter et annuler les réservations)
+  P --> (Encaisser un retrait)
+  (Encaisser un retrait) ..> (Enregistrer une vente) : <<include>>
+  C --> (Réserver un médicament)
+  C --> (Consulter et annuler ses réservations)
+  C --> (Consulter ses achats)
+}
+note bottom of Pro
+  Rôle commun à deux profils.
+  Correspond au test professionnel() en Java.
+end note
+@enduml

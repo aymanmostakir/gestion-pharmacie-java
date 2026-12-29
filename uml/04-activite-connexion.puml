@@ -1,0 +1,50 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #18334B
+skinparam ArrowColor #376779
+skinparam backgroundColor #FFFFFF
+skinparam TitleFontSize 20
+skinparam TitleFontColor #006857
+skinparam ClassBackgroundColor #EDF8F6
+skinparam ClassBorderColor #368B82
+skinparam UsecaseBackgroundColor #EDF8F6
+skinparam UsecaseBorderColor #368B82
+title Pharmacie • Connexion et navigation
+start
+:Initialiser PostgreSQL et les tables;
+:Démarrer la tâche périodique d’export;
+while (Programme actif ?) is (oui)
+  :Demander l’adresse email;
+  if (Saisie égale à 0 ?) then (oui)
+    :Arrêter le service d’export;
+    stop
+  endif
+  :Lire le mot de passe;
+  :Rechercher le compte actif par email;
+  if (Compte trouvé ?) then (oui)
+    :Créer le profil correspondant au rôle;
+    :Vérifier le mot de passe avec seConnecter();
+    if (Mot de passe correct ?) then (oui)
+      :Ouvrir la session;
+      switch (Profil)
+      case (Administrateur)
+        :Menu administrateur;
+      case (Pharmacien)
+        :Menu pharmacien;
+      case (Client)
+        :Menu client;
+      endswitch
+      :Utiliser les rubriques autorisées;
+      :Choisir 0 au menu principal;
+      :Effacer la session;
+    else (non)
+      :Afficher « Identifiants incorrects »;
+    endif
+  else (non)
+    :Afficher « Identifiants incorrects »;
+  endif
+endwhile (fin de saisie)
+:Arrêter le service d’export;
+stop
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #18334B
+skinparam ArrowColor #376779
+skinparam backgroundColor #FFFFFF
+skinparam TitleFontSize 20
+skinparam TitleFontColor #006857
+skinparam ClassBackgroundColor #EDF8F6
+skinparam ClassBorderColor #368B82
+skinparam UsecaseBackgroundColor #EDF8F6
+skinparam UsecaseBorderColor #368B82
+title Pharmacie • Import, console et export périodique
+participant "Thread principal\nMain" as M
+participant "Pharmacie / BaseDonnees" as P
+database PostgreSQL as B
+collections "data/stock.csv" as S
+participant "Thread secondaire\nStockCsv.run()" as T
+collections "data/sauvegarde.csv" as F
+M -> P : initialiser()
+P -> B : Vérifier la présence de la table lots
+opt Première initialisation
+  P -> B : Exécuter schema.sql
+  P -> S : FileInputStream et BufferedReader
+  S --> P : Lignes CSV
+  P -> P : filter → map(Medicament::lire) → toList
+  P -> B : Insérer les lots et les comptes de démonstration
+end
+P --> M : Initialisation terminée
+M -> T : scheduleWithFixedDelay(tâche, 0, 10, SECONDS)
+par Interaction avec le terminal
+  loop Tant que le programme reste ouvert
+    M -> P : Connexion et opérations métier
+    P -> B : Requêtes JDBC
+    B --> P : Résultats
+    P --> M : Données ou erreur
+  end
+  M -> T : shutdown() à la sortie du menu
+else Export immédiat puis périodique
+  loop Tant que le service est actif
+    T -> P : base.lire(...)
+    P -> B : Lire les lots par identifiant
+    B --> P : Stock physique
+    P --> T : Lignes à exporter
+    T -> F : FileOutputStream et BufferedWriter
+    ... Attendre 10 secondes ...
+  end
+end
+@enduml

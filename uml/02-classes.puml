@@ -1,0 +1,143 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #18334B
+skinparam ArrowColor #376779
+skinparam backgroundColor #FFFFFF
+skinparam TitleFontSize 20
+skinparam TitleFontColor #006857
+skinparam ClassBackgroundColor #EDF8F6
+skinparam ClassBorderColor #368B82
+skinparam UsecaseBackgroundColor #EDF8F6
+skinparam UsecaseBorderColor #368B82
+title Pharmacie • Classes Java
+hide empty members
+skinparam classAttributeIconSize 0
+class Main {
+  +{static} main(args : String[])
+}
+class ConsolePharmacie {
+  demarrer()
+  consulter(page : String)
+  fiche(modification : boolean)
+  vente()
+}
+class Menu<T> {
+  ajouter(titre : String, valeur : T)
+  choisir(retour : String) : T
+}
+interface "ConsolePharmacie.Action" as Action {
+  executer()
+}
+class Saisie
+class StockCsv {
+  importer()
+  exporter(lignes)
+  run()
+}
+class BaseDonnees {
+  initialiser()
+  ouvrir() : Connection
+  lire(sql, valeurs)
+  modifier(sql, valeurs)
+  transaction(operation) : T
+}
+interface "BaseDonnees.Operation<T>" as Operation {
+  executer(connexion) : T
+}
+class Pharmacie {
+  utilisateur : Utilisateur
+  connecter(email, motDePasse)
+  professionnel() : boolean
+  enregistrer(fiche, modification)
+  reserver(lot, quantite)
+  retirer(numero) : Vente
+  vendre(client, panier) : Vente
+  receptionner(numero)
+}
+abstract class Utilisateur {
+  nom : String
+  email : String
+  empreinte : String
+  role() : String
+  {static} creer(role, nom, email, hash) : Utilisateur
+  seConnecter(secret) : boolean
+}
+class Administrateur
+class Pharmacien
+class Client
+class Medicament <<record>> {
+  id : int
+  nom : String
+  prix : BigDecimal
+  stock : int
+  expiration : LocalDate
+  estPerime() : boolean
+  ligne() : String
+  {static} lire(ligne : String) : Medicament
+}
+class Vente <<record>> {
+  id : int
+  date : LocalDate
+  vendeur : String
+  client : String
+  lignes : List<LigneVente>
+  total() : BigDecimal
+  recu() : String
+}
+class LigneVente <<record>> {
+  lot : int
+  nom : String
+  quantite : int
+  prix : BigDecimal
+  sousTotal() : BigDecimal
+}
+Main ..> ConsolePharmacie
+Main ..> StockCsv
+StockCsv --> BaseDonnees
+ConsolePharmacie --> Pharmacie
+ConsolePharmacie ..> Menu
+ConsolePharmacie ..> Action
+ConsolePharmacie ..> Saisie
+Pharmacie --> BaseDonnees
+BaseDonnees ..> Operation
+Utilisateur ..> MotDePasse
+Pharmacie ..> Fiche
+Pharmacie ..> Commande
+Pharmacie ..> Reservation
+Pharmacie --> "0..1" Utilisateur : session
+Utilisateur <|-- Administrateur
+Utilisateur <|-- Pharmacien
+Utilisateur <|-- Client
+Pharmacie ..> Medicament : vérifie
+Pharmacie ..> Vente : crée
+Vente "1" *-- "1..*" LigneVente
+LigneVente ..> Medicament : identifiant du lot
+package "Stock et opérations" {
+  class Reservation <<record>> {
+    id : int
+    client : String
+    lot : int
+    quantite : int
+    statut : String
+  }
+  class Commande <<record>> {
+    id : int
+    lot : int
+    quantite : int
+    fournisseur : String
+    statut : String
+  }
+  class Fiche <<record>>
+  class Fournisseur <<record>> {
+    nom : String
+    telephone : String
+  }
+  class Categorie <<record>> {
+    nom : String
+  }
+  Fiche --> Medicament
+  Fiche --> Categorie
+  Fiche --> Fournisseur
+}
+@enduml
